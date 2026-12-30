@@ -1,0 +1,86 @@
+// Content for steezworld. Run `npx prisma migrate deploy` then `npm run db:seed`.
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Single row (id = "main") holding hero / about / contact text.
+model Profile {
+  id        String   @id @default("main")
+  name      String
+  nickname  String
+  tagline   String
+  location  String
+  birthday  String // YYYY-MM-DD, age is computed from it
+  avatarUrl String
+  tldr      String
+  about     String // markdown
+  buildsAt  String[]
+  email     String
+  github    String
+  x         String   @default("")
+  updatedAt DateTime @updatedAt
+}
+
+model Project {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  summary     String
+  description String   @default("") // markdown, shown on /projects/[slug]
+  url         String   @default("")
+  repoUrl     String   @default("")
+  status      String   @default("building") // live | building | paused | archived
+  tags        String[]
+  imageUrl    String   @default("")
+  featured    Boolean  @default(true)
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Experience {
+  id          String   @id @default(cuid())
+  kind        String   @default("work") // work | community | education
+  org         String
+  role        String
+  period      String   @default("")
+  description String   @default("")
+  url         String   @default("")
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Skill {
+  id       String @id @default(cuid())
+  name     String
+  category String @default("")
+  order    Int    @default(0)
+}
+
+model Like {
+  id    String @id @default(cuid())
+  label String
+  emoji String @default("")
+  note  String @default("")
+  order Int    @default(0)
+}
+
+model Post {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  title       String
+  summary     String    @default("")
+  content     String    @default("") // markdown
+  coverUrl    String    @default("")
+  tags        String[]
+  published   Boolean   @default(false)
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
